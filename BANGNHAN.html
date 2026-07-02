@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vương Quốc Động Vật - Vui Học Bảng Nhân</title>
+    <style>
+        /* --- CẤU HÌNH GIAO DIỆN CHUẨN 16:9 --- */
+        :root {
+            --color-primary: #ff7675;
+            --color-secondary: #74b9ff;
+            --color-success: #2ecc71;
+            --color-warning: #f1c40f;
+            --color-danger: #e74c3c;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background: #dfe6e9;
+            font-family: var(--font-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Khung chứa chuẩn 16:9 */
+        .app-container {
+            width: 100vmin;
+            height: calc(100vmin * 9 / 16);
+            max-width: 1280px;
+            max-height: 720px;
+            background: linear-gradient(135deg, #a8ff78, #78ffd6);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #fff;
+        }
+
+        /* Màn hình nền chung */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: all 0.5s ease;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* --- MÀN HÌNH CHỌN BẢNG NHÂN --- */
+        h1.title {
+            font-size: 2.5rem;
+            color: #2d3436;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px #fff;
+            font-weight: bold;
+        }
+
+        .grid-animals {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 90%;
+            max-width: 900px;
+        }
+
+        .animal-btn {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            padding: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .animal-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .animal-avatar {
+            font-size: 3rem;
+            margin-bottom: 5px;
+        }
+
+        .animal-name {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2d3436;
+            background: #ffeaa7;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        /* --- MÀN HÌNH TRẮC NGHIỆM --- */
+        .quiz-header {
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .back-btn {
+            background: #ff7675;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d3436;
+            background: rgba(255,255,255,0.6);
+            padding: 5px 15px;
+            border-radius: 15px;
+        }
+
+        .quiz-body {
+            display: flex;
+            width: 90%;
+            height: 65%;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        /* Khu vực con vật hoạt hình */
+        .animal-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-animal {
+            font-size: 7rem;
+            transition: transform 0.3s;
+        }
+
+        /* Các hiệu ứng hoạt hình của con vật */
+        @keyframes jump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px) scaleY(1.1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
+        }
+
+        .jump { animation: jump 0.5s ease 2; }
+        .shake { animation: shake 0.4s ease 1; }
+
+        /* Khu vực câu hỏi & đáp án */
+        .question-box {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .question-text {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #2d3436;
+            background: white;
+            padding: 10px 40px;
+            border-radius: 20px;
+            box-shadow: 0 6px 0 #b2bec3;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #6c5ce7;
+            padding: 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #6c5ce7;
+        }
+
+        .option-btn:hover {
+            background: #a29bfe;
+            color: white;
+        }
+
+        /* Trạng thái đúng sai khi click */
+        .option-btn.correct {
+            background: var(--color-success) !important;
+            border-color: #27ae60 !important;
+            color: white;
+            box-shadow: 0 4px 0 #27ae60;
+        }
+
+        .option-btn.wrong {
+            background: var(--color-danger) !important;
+            border-color: #c0392b !important;
+            color: white;
+            box-shadow: 0 4px 0 #c0392b;
+        }
+
+        /* --- NÚT GỢI Ý 3 CẤP ĐỘ --- */
+        .hint-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hint-btn {
+            background: #ffeaa7;
+            border: none;
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #fdcb6e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s;
+        }
+
+        .hint-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .hint-popup {
+            position: absolute;
+            bottom: 80px;
+            background: white;
+            border: 3px solid #fdcb6e;
+            padding: 15px;
+            border-radius: 15px;
+            width: 280px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 10;
+        }
+
+        .hint-popup h4 { margin-bottom: 8px; color: #e67e22; }
+        .hint-level { font-size: 0.9rem; margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px dashed #eee;}
+
+        /* --- MÀN HÌNH KẾT QUẢ --- */
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 80%;
+        }
+
+        .traffic-light {
+            display: inline-flex;
+            gap: 15px;
+            background: #2d3436;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin: 15px 0;
+        }
+
+        .light {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #636e72;
+            opacity: 0.3;
+        }
+
+        .light.active-red { background: var(--color-danger); opacity: 1; box-shadow: 0 0 15px var(--color-danger); }
+        .light.active-yellow { background: var(--color-warning); opacity: 1; box-shadow: 0 0 15px var(--color-warning); }
+        .light.active-green { background: var(--color-success); opacity: 1; box-shadow: 0 0 15px var(--color-success); }
+
+        .score-text { font-size: 2rem; font-weight: bold; margin: 10px 0; }
+        .comment-text { font-size: 1.5rem; color: #6c5ce7; font-weight: bold; margin-bottom: 20px; }
+
+        .home-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #27ae60;
+        }
+        .home-btn:block { transform: translateY(5px); box-shadow: none;}
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <div id="screen-home" class="screen active">
+            <h1 class="title">🦁 VƯƠNG QUỐC BẢNG NHÂN 🐯</h1>
+            <div class="grid-animals" id="grid-animals">
+                </div>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <div class="quiz-header">
+                <button class="back-btn" onclick="goHome()">🏠 Về trang chủ</button>
+                <div class="progress-bar" id="progress-text">Câu hỏi: 1 / 10</div>
+            </div>
+
+            <div class="quiz-body">
+                <div class="animal-stage">
+                    <div class="main-animal" id="current-animal">🐯</div>
+                    <div class="hint-zone">
+                        <button class="hint-btn" onclick="toggleHint()">💡</button>
+                        <div class="hint-popup" id="hint-popup">
+                            <h4>Trợ giúp từ bạn nhỏ:</h4>
+                            <div id="hint-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-box">
+                    <div class="question-text" id="question-display">4 x 5 = ?</div>
+                    <div class="options-container" id="options-container">
+                        <button class="option-btn">20</button>
+                        <button class="option-btn">18</button>
+                        <button class="option-btn">25</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <div class="result-card">
+                <h2>🎉 Kết Quả Của Bạn 🎉</h2>
+                <div class="traffic-light">
+                    <div class="light" id="light-red"></div>
+                    <div class="light" id="light-yellow"></div>
+                    <div class="light" id="light-green"></div>
+                </div>
+                <div class="score-text" id="score-display">Đúng: 0/10</div>
+                <div class="comment-text" id="comment-display">Cần cố gắng nhé!</div>
+                <button class="home-btn" onclick="goHome()">Chơi lại thôi!</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DỮ LIỆU ĐỘNG VẬT CHO 10 BẢNG NHÂN ---
+        const animals = [
+            { factor: 1, icon: "🐭", name: "Chuột Nhắt" },
+            { factor: 2, icon: "🐰", name: "Thỏ Trắng" },
+            { factor: 3, icon: "🦊", name: "Cáo Nhỏ" },
+            { factor: 4, icon: "🐯", name: "Hổ Con" },
+            { factor: 5, icon: "🦁", name: "Sư Tử" },
+            { factor: 6, icon: "🐻", name: "Gấu Bự" },
+            { factor: 7, icon: "🐼", name: "Gấu Trúc" },
+            { factor: 8, icon: "🐸", name: "Ếch Cốm" },
+            { factor: 9, icon: "🐬", name: "Cá Heo" },
+            { factor: 10, icon: "🐘", name: "Voi Con" }
+        ];
+
+        // --- BIẾN TRẠNG THÁI HỆ THỐNG ---
+        let currentTable = 1;
+        let questionIndex = 0;
+        let correctAnswersCount = 0;
+        let questionsList = [];
+        let canAnswer = true;
+        let currentHintLevel = 1;
+
+        // Khởi tạo danh sách các nút chọn bảng nhân khi tải trang
+        const grid = document.getElementById('grid-animals');
+        animals.forEach(ani => {
+            const btn = document.createElement('button');
+            btn.className = 'animal-btn';
+            btn.onclick = () => startQuiz(ani.factor);
+            btn.innerHTML = `
+                <span class="animal-avatar">${ani.icon}</span>
+                <span class="animal-name">Bảng ${ani.factor}</span>
+            `;
+            grid.appendChild(btn);
+        });
+
+        // --- CÁC HÀM ĐIỀU HƯỚNG MÀN HÌNH ---
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goHome() {
+            closeHint();
+            switchScreen('screen-home');
+        }
+
+        // --- KHỞI CHẠY BỘ CÂU HỎI ---
+        function startQuiz(tableFactor) {
+            currentTable = tableFactor;
+            questionIndex = 0;
+            correctAnswersCount = 0;
+            
+            // Tìm icon đại diện cho bảng nhân đang chọn
+            const animalData = animals.find(a => a.factor === tableFactor);
+            document.getElementById('current-animal').innerText = animalData.icon;
+
+            // Tạo ngẫu nhiên thứ tự câu hỏi từ x1 đến x10
+            questionsList = [];
+            for (let i = 1; i <= 10; i++) {
+                questionsList.push(i);
+            }
+            questionsList.sort(() => Math.random() - 0.5); // Trộn đề ngẫu nhiên
+
+            closeHint();
+            switchScreen('screen-quiz');
+            loadQuestion();
+        }
+
+        // --- TẢI CHI TIẾT CÂU HỎI ---
+        function loadQuestion() {
+            canAnswer = true;
+            closeHint();
+            
+            const currentMultiplier = questionsList[questionIndex];
+            const correctAnswer = currentTable * currentMultiplier;
+
+            // Cập nhật thanh tiến độ
+            document.getElementById('progress-text').innerText = `Câu hỏi: ${questionIndex + 1} / 10`;
+            
+            // Hiển thị câu hỏi
+            document.getElementById('question-display').innerText = `${currentTable} x ${currentMultiplier} = ?`;
+
+            // Tạo các đáp án gây nhiễu (Không trùng lặp)
+            let options = [correctAnswer];
+            while (options.length < 3) {
+                let wrongAnswer = correctAnswer + (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1);
+                if (wrongAnswer > 0 && !options.includes(wrongAnswer)) {
+                    options.push(wrongAnswer);
+                }
+            }
+            options.sort(() => Math.random() - 0.5); // Trộn vị trí các đáp án
+
+            // Render giao diện nút đáp án
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, opt, correctAnswer);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // --- KIỂM TRA ĐÁP ÁN ĐÚNG/SAI ---
+        function checkAnswer(selectedBtn, chosenValue, correctAnswer) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const animalEl = document.getElementById('current-animal');
+            const optionButtons = document.querySelectorAll('.option-btn');
+
+            if (chosenValue === correctAnswer) {
+                // TRẢ LỜI ĐÚNG
+                selectedBtn.classList.add('correct');
+                correctAnswersCount++;
+                
+                // Hiệu ứng con vật nhảy vui sướng
+                animalEl.classList.add('jump');
+                setTimeout(() => animalEl.classList.remove('jump'), 1000);
+            } else {
+                // TRẢ LỜI SAI
+                selectedBtn.classList.add('wrong');
+                
+                // Hiển thị đáp án đúng để học sinh biết
+                optionButtons.forEach(btn => {
+                    if (parseInt(btn.innerText) === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                // Hiệu ứng con vật lắc đầu tiếc nuối
+                animalEl.classList.add('shake');
+                setTimeout(() => animalEl.classList.remove('shake'), 500);
+            }
+
+            // Chờ 1.5 giây để học sinh nhìn nhận kết quả trước khi sang câu tiếp theo
+            setTimeout(() => {
+                questionIndex++;
+                if (questionIndex < 10) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1500);
+        }
+
+        // --- HỆ THỐNG GỢI Ý 3 CẤP ĐỘ ---
+        function toggleHint() {
+            const popup = document.getElementById('hint-popup');
+            if (popup.style.display === 'block') {
+                closeHint();
+            } else {
+                popup.style.display = 'block';
+                renderHint();
+            }
+        }
+
+        function closeHint() {
+            document.getElementById('hint-popup').style.display = 'none';
+            currentHintLevel = 1; // Reset cấp độ khi đóng hoặc qua câu mới
+        }
+
+        function renderHint() {
+            const currentMultiplier = questionsList[questionIndex];
+            const correctAnswer = currentTable * currentMultiplier;
+            const hintContent = document.getElementById('hint-content');
+
+            // Tạo chuỗi phép cộng lặp (Cấp độ 2)
+            let additionChain = [];
+            for (let i = 0; i < currentMultiplier; i++) {
+                additionChain.push(currentTable);
+            }
+            let additionString = additionChain.join(' + ');
+
+            let html = '';
+            if (currentHintLevel === 1) {
+                html = `
+                    <div class="hint-level"><b>Cấp độ 1: Bảng Nhân</b></div>
+                    <p>Hãy xem lại dòng này xem sao nhé:<br>✨ <b>Bảng nhân ${currentTable}</b></p>
+                    <button class="back-btn" style="background:#fdcb6e; margin-top:8px;" onclick="upgradeHint()">Cần thêm gợi ý</button>
+                `;
+            } else if (currentHintLevel === 2) {
+                html = `
+                    <div class="hint-level"><b>Cấp độ 2: Phép Cộng Lặp</b></div>
+                    <p>Phép tính này giống như cộng <b>${currentMultiplier}</b> con số <b>${currentTable}</b> lại đó:<br>🔢 <b>${additionString}</b></p>
+                    <button class="back-btn" style="background:#e17055; margin-top:8px;" onclick="upgradeHint()">Xem đáp án luôn</button>
+                `;
+            } else if (currentHintLevel === 3) {
+                html = `
+                    <div class="hint-level"><b>Cấp độ 3: Kết Quả</b></div>
+                    <p>Ồ! Đáp án đúng chính xác là: <br>🎯 <b style="font-size:1.2rem; color:#2ecc71">${correctAnswer}</b></p>
+                `;
+            }
+            hintContent.innerHTML = html;
+        }
+
+        function upgradeHint() {
+            if (currentHintLevel < 3) {
+                currentHintLevel++;
+                renderHint();
+            }
+        }
+
+        // --- HIỂN THỊ KẾT QUẢ VÀ ĐÈN TÍN HIỆU ---
+        function showResult() {
+            switchScreen('screen-result');
+            
+            // Reset toàn bộ đèn về trạng thái tắt
+            document.getElementById('light-red').className = 'light';
+            document.getElementById('light-yellow').className = 'light';
+            document.getElementById('light-green').className = 'light';
+
+            document.getElementById('score-display').innerText = `Đúng: ${correctAnswersCount} / 10 câu`;
+
+            // Bật đèn tín hiệu tùy thuộc vào số câu đúng
+            if (correctAnswersCount <= 3) {
+                document.getElementById('light-red').classList.add('active-red');
+                document.getElementById('comment-display').innerText = "Cần cố gắng hơn nữa nhé! 💪";
+                document.getElementById('comment-display').style.color = "var(--color-danger)";
+            } else if (correctAnswersCount <= 7) {
+                document.getElementById('light-yellow').classList.add('active-yellow');
+                document.getElementById('comment-display').innerText = "Bạn đang tiến bộ rất tốt! 👍";
+                document.getElementById('comment-display').style.color = "var(--color-warning)";
+            } else {
+                document.getElementById('light-green').classList.add('active-green');
+                document.getElementById('comment-display').innerText = "Xuất sắc! Làm rất tốt! 🏆";
+                document.getElementById('comment-display').style.color = "var(--color-success)";
+            }
+        }
+    </script>
+</body>
+</html>
